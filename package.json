@@ -14,5 +14,8 @@
     "build": "npm run build --workspaces",
     "lint": "npm run lint --workspaces",
     "clean": "rm -rf node_modules package-lock.json apps/*/node_modules packages/*/node_modules apps/*/dist packages/*/dist"
+  },
+  "devDependencies": {
+    "@types/sql.js": "^1.4.11"
   }
 }

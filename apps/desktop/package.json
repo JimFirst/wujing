@@ -6,9 +6,8 @@
   "license": "MIT",
   "main": "dist-electron/main.js",
   "scripts": {
-    "dev": "vite",
-    "build": "tsc && vite build",
-    "dev:electron": "tsc -p tsconfig.electron.json && concurrently \"tsc -p tsconfig.electron.json --watch\" \"vite --port 5300\" \"wait-on http://localhost:5300 && electron .\"",
+    "dev": "tsc -p tsconfig.electron.json && concurrently \"tsc -p tsconfig.electron.json --watch\" \"vite --port 5300\" \"wait-on http://localhost:5300 && electron .\"",
+    "build": "npm run build:win",
     "build:win": "tsc -p tsconfig.electron.json && vite build && electron-builder --win --dir",
     "build:mac": "vite build && electron-builder --mac",
     "lint": "eslint src --ext .ts,.tsx"
@@ -16,8 +15,10 @@
   "dependencies": {
     "@wujing/common": "file:../../packages/common",
     "antd": "^5.14.0",
+    "dayjs": "^1.11.21",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
+    "sql.js": "^1.14.1",
     "zustand": "^4.5.0"
   },
   "devDependencies": {

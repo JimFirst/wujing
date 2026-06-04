@@ -1,25 +1,64 @@
 import { ConfigProvider } from 'antd';
 import zhCN from 'antd/locale/zh_CN';
-import { Card, Button, Space } from 'antd';
-import { useCounterStore } from './stores/counterStore';
+import { Tabs } from 'antd';
+import { useState, useEffect, useCallback, useRef } from 'react';
+import { ClassManagement } from './components/ClassManagement';
+import { TutoringRecordPage } from './components/TutoringRecordPage';
+import * as db from './stores/db';
+import type { Class } from './stores/types';
 
 function App() {
-  const { count, increment, decrement } = useCounterStore();
+  const [activeTab, setActiveTab] = useState('records');
+  const [classes, setClasses] = useState<Class[]>([]);
+  const refreshRecordsRef = useRef<() => void>(() => {});
+
+  const fetchClasses = async () => {
+    const data = await db.getClasses();
+    setClasses(data);
+  };
+
+  const handleAfterDeleteClass = () => {
+    refreshRecordsRef.current();
+  };
+
+  useEffect(() => {
+    fetchClasses();
+  }, []);
 
   return (
     <ConfigProvider locale={zhCN}>
       <div style={{ padding: 24 }}>
-        <Card title="Desktop App">
-          <h2>桌面应用</h2>
-          <p>这是一个基于 Electron + React + Ant Design 的最小示例。</p>
-        </Card>
-        <Card title="Counter" style={{ marginTop: 16 }}>
-          <p style={{ fontSize: 18 }}>Count: {count}</p>
-          <Space>
-            <Button type="primary" onClick={increment}>+1</Button>
-            <Button danger onClick={decrement}>-1</Button>
-          </Space>
-        </Card>
+        <h1 style={{ marginBottom: 24 }}>辅导记录</h1>
+        <Tabs
+          activeKey={activeTab}
+          onChange={setActiveTab}
+          items={[
+            {
+              key: 'records',
+              label: '辅导记录',
+              children: (
+                <TutoringRecordPage
+                  classes={classes}
+                  onRefreshClasses={fetchClasses}
+                  onRefreshRecords={fn => {
+                    refreshRecordsRef.current = fn;
+                  }}
+                />
+              ),
+            },
+            {
+              key: 'classes',
+              label: '班级管理',
+              children: (
+                <ClassManagement
+                  classes={classes}
+                  onRefreshClasses={fetchClasses}
+                  onAfterDeleteClass={handleAfterDeleteClass}
+                />
+              ),
+            },
+          ]}
+        />
       </div>
     </ConfigProvider>
   );
