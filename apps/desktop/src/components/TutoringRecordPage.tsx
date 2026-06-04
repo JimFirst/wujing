@@ -62,13 +62,12 @@ export function TutoringRecordPage({ classes, onRefreshClasses, onRefreshRecords
   };
 
   useEffect(() => {
-    onRefreshRecords(fetchRecords);
-    fetchSummary();
-  }, []);
-
-  useEffect(() => {
     fetchRecords();
     fetchSummary();
+    onRefreshRecords(() => {
+      fetchRecords();
+      fetchSummary();
+    });
   }, []);
 
   const handleOpenModal = () => {
