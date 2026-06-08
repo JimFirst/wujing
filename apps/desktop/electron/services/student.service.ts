@@ -1,4 +1,4 @@
-import { getDatabase, saveDatabase } from './db';
+import { getDatabase, saveDatabase, queryToObjects } from './db';
 
 export interface StudentRecord {
   id: number;
@@ -13,13 +13,7 @@ export function getStudents(classId?: number): StudentRecord[] {
     ? 'SELECT * FROM student WHERE classId = ? ORDER BY name'
     : 'SELECT * FROM student ORDER BY name';
   const result = classId ? db.exec(query, [classId]) : db.exec(query);
-  if (!result.length) return [];
-  return result[0].values.map((row: any) => ({
-    id: row[0],
-    name: row[1],
-    classId: row[2],
-    createdAt: row[3],
-  }));
+  return queryToObjects<StudentRecord>(result);
 }
 
 export function addStudent(name: string, classId: number): number {
@@ -65,27 +59,15 @@ export function deleteStudent(id: number): void {
 export function getStudentById(id: number): StudentRecord | null {
   const db = getDatabase();
   const result = db.exec('SELECT * FROM student WHERE id = ?', [id]);
-  if (!result.length || !result[0].values.length) return null;
-  const row = result[0].values[0];
-  return {
-    id: row[0] as number,
-    name: row[1] as string,
-    classId: row[2] as number,
-    createdAt: row[3] as string,
-  };
+  const students = queryToObjects<StudentRecord>(result);
+  return students[0] || null;
 }
 
 export function getStudentByName(name: string, classId: number): StudentRecord | null {
   const db = getDatabase();
   const result = db.exec('SELECT * FROM student WHERE name = ? AND classId = ?', [name, classId]);
-  if (!result.length || !result[0].values.length) return null;
-  const row = result[0].values[0];
-  return {
-    id: row[0] as number,
-    name: row[1] as string,
-    classId: row[2] as number,
-    createdAt: row[3] as string,
-  };
+  const students = queryToObjects<StudentRecord>(result);
+  return students[0] || null;
 }
 
 export function clearAllStudents(): void {

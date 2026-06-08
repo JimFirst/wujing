@@ -1,4 +1,4 @@
-import { getDatabase, saveDatabase } from './db';
+import { getDatabase, saveDatabase, queryToObjects } from './db';
 
 export interface ClassRecord {
   id: number;
@@ -11,14 +11,7 @@ export interface ClassRecord {
 export function getClasses(): ClassRecord[] {
   const db = getDatabase();
   const result = db.exec('SELECT * FROM classes ORDER BY createdAt DESC');
-  if (!result.length) return [];
-  return result[0].values.map((row: any) => ({
-    id: row[0],
-    name: row[1],
-    startDate: row[2],
-    endDate: row[3],
-    createdAt: row[4],
-  }));
+  return queryToObjects<ClassRecord>(result);
 }
 
 export function addClass(name: string, startDate?: string, endDate?: string): number {

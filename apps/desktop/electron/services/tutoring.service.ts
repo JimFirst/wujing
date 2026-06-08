@@ -1,4 +1,4 @@
-import { getDatabase, saveDatabase } from './db';
+import { getDatabase, saveDatabase, queryToObjects } from './db';
 
 export interface TutoringRecord {
   id: number;
@@ -40,16 +40,7 @@ export function getTutoringRecords(filters?: TutoringFilters): TutoringRecord[] 
 
   sql += ' ORDER BY date DESC, createdAt DESC';
   const result = db.exec(sql, params);
-
-  if (!result.length) return [];
-  return result[0].values.map((row: any) => ({
-    id: row[0],
-    classId: row[1],
-    type: row[2],
-    date: row[3],
-    remark: row[4],
-    createdAt: row[5],
-  }));
+  return queryToObjects<TutoringRecord>(result);
 }
 
 export function addTutoringRecords(
@@ -110,8 +101,9 @@ export function getSummary(filters?: TutoringFilters): SummaryRecord {
 
   const summary: SummaryRecord = { 午辅导: 0, 晚辅导: 0, 晚自修: 0 };
   if (result.length) {
-    result[0].values.forEach((row: any) => {
-      summary[row[0] as keyof SummaryRecord] = row[1] as number;
+    const rows = queryToObjects<{ type: string; count: number }>(result);
+    rows.forEach(row => {
+      summary[row.type as keyof SummaryRecord] = row.count;
     });
   }
   return summary;

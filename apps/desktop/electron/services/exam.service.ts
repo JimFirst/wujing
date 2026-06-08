@@ -1,4 +1,4 @@
-import { getDatabase, saveDatabase } from './db';
+import { getDatabase, saveDatabase, queryToObjects } from './db';
 
 export interface ExamRecord {
   id: number;
@@ -17,17 +17,7 @@ export function getExams(classId?: number): ExamRecord[] {
     ? 'SELECT * FROM exam WHERE classId = ? ORDER BY date DESC'
     : 'SELECT * FROM exam ORDER BY date DESC';
   const result = classId ? db.exec(query, [classId]) : db.exec(query);
-  if (!result.length) return [];
-  return result[0].values.map((row: any) => ({
-    id: row[0],
-    name: row[1],
-    classId: row[2],
-    date: row[3],
-    aThreshold: row[4],
-    bThreshold: row[5],
-    cThreshold: row[6],
-    createdAt: row[7],
-  }));
+  return queryToObjects<ExamRecord>(result);
 }
 
 export function addExam(
@@ -75,16 +65,6 @@ export function deleteExam(id: number): void {
 export function getExamById(id: number): ExamRecord | null {
   const db = getDatabase();
   const result = db.exec('SELECT * FROM exam WHERE id = ?', [id]);
-  if (!result.length || !result[0].values.length) return null;
-  const row = result[0].values[0];
-  return {
-    id: row[0] as number,
-    name: row[1] as string,
-    classId: row[2] as number,
-    date: row[3] as string,
-    aThreshold: row[4] as number,
-    bThreshold: row[5] as number,
-    cThreshold: row[6] as number,
-    createdAt: row[7] as string,
-  };
+  const exams = queryToObjects<ExamRecord>(result);
+  return exams[0] || null;
 }

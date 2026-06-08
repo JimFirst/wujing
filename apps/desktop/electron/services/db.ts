@@ -101,3 +101,24 @@ export function getDatabase(): SqlJsDatabase {
   }
   return db;
 }
+
+export interface QueryResult {
+  columns: string[];
+  values: any[][];
+}
+
+/**
+ * 将 sql.js 的查询结果转换为对象数组
+ * 基于列名映射数据，避免因表结构变化导致索引错误
+ */
+export function queryToObjects<T extends Record<string, any>>(result: QueryResult[]): T[] {
+  if (!result.length) return [];
+  const { columns, values } = result[0];
+  return values.map(row => {
+    const obj: Record<string, any> = {};
+    columns.forEach((col, index) => {
+      obj[col] = row[index];
+    });
+    return obj as T;
+  });
+}

@@ -1,4 +1,4 @@
-import { getDatabase, saveDatabase } from './db';
+import { getDatabase, saveDatabase, queryToObjects } from './db';
 import { getExamById } from './exam.service';
 
 export interface ScoreRecord {
@@ -46,9 +46,9 @@ export function updateExamRanks(examId: number): void {
   if (!result.length) return;
 
   // 更新每个学生的排名
-  result[0].values.forEach((row, index) => {
-    const scoreId = row[0];
-    db.run('UPDATE score SET rank = ? WHERE id = ?', [index + 1, scoreId]);
+  const rows = queryToObjects<{ id: number }>(result);
+  rows.forEach((row, index) => {
+    db.run('UPDATE score SET rank = ? WHERE id = ?', [index + 1, row.id]);
   });
   saveDatabase();
 }
@@ -108,17 +108,26 @@ export function getScoresByExam(examId: number): (ScoreWithStudent & { rank: num
     [examId]
   );
   if (!result.length) return [];
-  const scores = result[0].values.map((row: any): ScoreWithStudent & { rank: number } => ({
-    id: row[0],
-    studentId: row[1],
-    examId: row[2],
-    score: row[3],
-    grade: row[4],
-    rank: row[5] ?? 0,
-    createdAt: row[6],
-    studentName: row[7],
+  const rows = queryToObjects<{
+    id: number;
+    studentId: number;
+    examId: number;
+    score: number;
+    grade: string;
+    rank: number | null;
+    createdAt: string;
+    studentName: string;
+  }>(result);
+  return rows.map(row => ({
+    id: row.id,
+    studentId: row.studentId,
+    examId: row.examId,
+    score: row.score,
+    grade: row.grade,
+    rank: row.rank ?? 0,
+    createdAt: row.createdAt,
+    studentName: row.studentName,
   }));
-  return scores;
 }
 
 export function getScoresByStudent(studentId: number): (ScoreWithStudent & { rank: number })[] {
@@ -136,19 +145,29 @@ export function getScoresByStudent(studentId: number): (ScoreWithStudent & { ran
   );
   if (!result.length) return [];
 
-  const scores = result[0].values.map((row: any) => ({
-    id: row[0],
-    studentId: row[1],
-    examId: row[2],
-    score: row[3],
-    grade: row[4],
-    rank: row[5] ?? 0,
-    createdAt: row[6],
-    studentName: row[7],
-    classId: row[8],
-  }));
+  const rows = queryToObjects<{
+    id: number;
+    studentId: number;
+    examId: number;
+    score: number;
+    grade: string;
+    rank: number | null;
+    createdAt: string;
+    studentName: string;
+    classId: number;
+  }>(result);
 
-  return scores as unknown as (ScoreWithStudent & { rank: number })[];
+  return rows.map(row => ({
+    id: row.id,
+    studentId: row.studentId,
+    examId: row.examId,
+    score: row.score,
+    grade: row.grade,
+    rank: row.rank ?? 0,
+    createdAt: row.createdAt,
+    studentName: row.studentName,
+    classId: row.classId,
+  })) as unknown as (ScoreWithStudent & { rank: number })[];
 }
 
 export function getGradeStats(examId: number): GradeStats {
@@ -187,12 +206,10 @@ export function getGradeStats(examId: number): GradeStats {
 export function getPreviousExamStats(classId: number, currentExamId: number): GradeStats | null {
   const db = getDatabase();
   // 获取当前考试的日期
-  const currentExamResult = db.exec(
-    `SELECT date FROM exam WHERE id = ?`,
-    [currentExamId]
-  );
-  if (!currentExamResult.length || !currentExamResult[0].values.length) return null;
-  const currentDate = currentExamResult[0].values[0][0] as string;
+  const currentExamResult = db.exec(`SELECT date FROM exam WHERE id = ?`, [currentExamId]);
+  const currentExamRows = queryToObjects<{ date: string }>(currentExamResult);
+  if (!currentExamRows.length) return null;
+  const currentDate = currentExamRows[0].date;
 
   // 查找日期严格小于当前考试的最近一次考试
   const result = db.exec(
@@ -204,8 +221,9 @@ export function getPreviousExamStats(classId: number, currentExamId: number): Gr
   `,
     [classId, currentDate]
   );
-  if (!result.length || !result[0].values.length) return null;
-  const prevExamId = result[0].values[0][0] as number;
+  const examRows = queryToObjects<{ id: number }>(result);
+  if (!examRows.length) return null;
+  const prevExamId = examRows[0].id;
   return getGradeStats(prevExamId);
 }
 
@@ -223,14 +241,24 @@ export function getAllScoresByClass(classId: number): ScoreWithStudent[] {
     [classId]
   );
   if (!result.length) return [];
-  return result[0].values.map((row: any) => ({
-    id: row[0],
-    studentId: row[1],
-    examId: row[2],
-    score: row[3],
-    grade: row[4],
-    rank: row[5],
-    createdAt: row[6],
-    studentName: row[7],
+  const rows = queryToObjects<{
+    id: number;
+    studentId: number;
+    examId: number;
+    score: number;
+    grade: string;
+    rank: number | null;
+    createdAt: string;
+    studentName: string;
+  }>(result);
+  return rows.map(row => ({
+    id: row.id,
+    studentId: row.studentId,
+    examId: row.examId,
+    score: row.score,
+    grade: row.grade,
+    rank: row.rank ?? 0,
+    createdAt: row.createdAt,
+    studentName: row.studentName,
   }));
 }
