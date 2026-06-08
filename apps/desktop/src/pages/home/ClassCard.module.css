@@ -1,0 +1,27 @@
+.card {
+  border-radius: 12px;
+  transition: all 0.2s;
+}
+
+.card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.name {
+  font-size: 18px;
+}
+
+.dates {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+}

@@ -1,0 +1,25 @@
+.container {
+  background: #fff;
+  border-radius: 8px;
+  padding: 20px;
+}
+
+.toolbar {
+  margin-bottom: 16px;
+}
+
+.stat {
+  text-align: center;
+}
+
+.statLabel {
+  font-size: 12px;
+  color: rgba(0, 0, 0, 0.45);
+  margin-bottom: 8px;
+}
+
+.statValue {
+  font-size: 20px;
+  font-weight: 600;
+  margin-top: 4px;
+}

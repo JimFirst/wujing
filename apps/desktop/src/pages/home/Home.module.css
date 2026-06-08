@@ -1,0 +1,28 @@
+.container {
+  padding: 24px;
+}
+
+.toolbar {
+  margin-bottom: 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.cardWrapper {
+  position: relative;
+}
+
+.actions {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: flex;
+  gap: 4px;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.cardWrapper:hover .actions {
+  opacity: 1;
+}

@@ -41,6 +41,51 @@ export async function initDatabase(): Promise<void> {
     )
   `);
 
+  db.run(`
+    CREATE TABLE IF NOT EXISTS student (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      name TEXT NOT NULL,
+      classId INTEGER NOT NULL,
+      createdAt TEXT NOT NULL,
+      FOREIGN KEY (classId) REFERENCES classes(id) ON DELETE CASCADE
+    )
+  `);
+
+  db.run(`
+    CREATE TABLE IF NOT EXISTS exam (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      name TEXT NOT NULL,
+      classId INTEGER NOT NULL,
+      date TEXT NOT NULL,
+      aThreshold REAL NOT NULL,
+      bThreshold REAL NOT NULL,
+      cThreshold REAL NOT NULL,
+      createdAt TEXT NOT NULL,
+      FOREIGN KEY (classId) REFERENCES classes(id) ON DELETE CASCADE
+    )
+  `);
+
+  db.run(`
+    CREATE TABLE IF NOT EXISTS score (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      studentId INTEGER NOT NULL,
+      examId INTEGER NOT NULL,
+      score REAL NOT NULL,
+      grade TEXT NOT NULL,
+      rank INTEGER,
+      createdAt TEXT NOT NULL,
+      FOREIGN KEY (studentId) REFERENCES student(id) ON DELETE CASCADE,
+      FOREIGN KEY (examId) REFERENCES exam(id) ON DELETE CASCADE
+    )
+  `);
+
+  // 迁移：如果 rank 列不存在，添加它
+  try {
+    db.run('ALTER TABLE score ADD COLUMN rank INTEGER');
+  } catch (e) {
+    // 列已存在，忽略错误
+  }
+
   saveDatabase();
 }
 

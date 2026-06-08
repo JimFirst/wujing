@@ -1,0 +1,19 @@
+.container {
+  background: #fff;
+  border-radius: 8px;
+  padding: 20px;
+}
+
+.stat {
+  text-align: center;
+}
+
+.statLabel {
+  font-size: 12px;
+  color: rgba(0, 0, 0, 0.45);
+}
+
+.statValue {
+  font-size: 24px;
+  font-weight: 600;
+}

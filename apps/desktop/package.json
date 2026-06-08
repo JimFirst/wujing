@@ -13,12 +13,17 @@
     "lint": "eslint src --ext .ts,.tsx"
   },
   "dependencies": {
+    "@types/react-router-dom": "^5.3.3",
     "@wujing/common": "file:../../packages/common",
     "antd": "^5.14.0",
     "dayjs": "^1.11.21",
+    "echarts": "^6.1.0",
+    "echarts-for-react": "^3.0.2",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
+    "react-router-dom": "^6.30.4",
     "sql.js": "^1.14.1",
+    "xlsx": "^0.18.5",
     "zustand": "^4.5.0"
   },
   "devDependencies": {
